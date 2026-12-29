@@ -1,92 +1,65 @@
-# Case Study: From RetailPulse AI Discovery to RupeeRisk Ops MVP
+# Discovery to MVP Case Study: RetailPulse AI -> RupeeRisk Ops
 
-> **Disclosure:** All metrics come from synthetic data (`Helio Retail Systems` for Phase 2 and a `1,000`-row synthetic CSV for Phase 1), with zero proprietary employer or customer records used. Business framing, KPI definitions, SQL validation, and workflow design are led by **Sumanta Pani**, with AI-assisted coding used to build the scripts and web pages.  
-> **Live Playground:** [sumantapani-pm.github.io/retail-pulse-ai](https://sumantapani-pm.github.io/retail-pulse-ai/) · **RupeeRisk Ops Repo:** [sumantapani-pm/distributor-ops-command-center](https://github.com/sumantapani-pm/distributor-ops-command-center) · **Live WBR Dashboard:** [sumantapani-pm.github.io/distributor-ops-command-center](https://sumantapani-pm.github.io/distributor-ops-command-center/)
-
----
-
-## 1. Problem Statement
-
-Indian B2B consumer-electronics and retail distributors typically operate on fragmented exports for inventory, purchase orders, store sell-through, field promoter demos, and returns. Treating all stockout flags equally hides where revenue and promoter productivity are actually lost. A missed order on a C-tier accessory carries far less operational cost than a stockout on an A-Hero SKU during Festive peak weeks, and a blanket aging freeze can trigger preventable zero-stock runs.
-
-**Discovery Goal (Phase 1):** Document real distributor pain points (`RESEARCH PAPER-Retail_Pulse.pdf`) and test whether a minimal `1,000`-row churn file (`AWS_Clean_Upload.csv`: `5` columns, `52.0%` churned, avg `90.3` days since last order, avg `1,036.31` AOV) is enough to drive weekly operating decisions.  
-**Resulting Pivot (Phase 2):** It was not. Flat churn snapshots flag late symptoms without root causes, so Phase 2 replaced the single table with a normalized 52-week retail star schema (`171,026` rows) and a human-reviewed triage queue (`RupeeRisk Ops`).
+**Author:** Sumanta Pani · **Live Playground:** [RetailPulse AI Simulator](https://sumantapani-pm.github.io/retail-pulse-ai/) · **Live WBR:** [RupeeRisk Ops Dashboard](https://sumantapani-pm.github.io/distributor-ops-command-center/)  
+**Repos:** [retail-pulse-ai](https://github.com/sumantapani-pm/retail-pulse-ai) (Phase 1) · [distributor-ops-command-center](https://github.com/sumantapani-pm/distributor-ops-command-center) (Phase 2)
 
 ---
 
-## 2. Primary User Persona
+## Context & My Role
 
-- **Role:** Regional Supply Chain Lead / National Distribution Ops Manager overseeing 10 to 20 distributors and 100+ retail stores.
-- **Cadence:** Weekly Business Review (WBR) every Monday morning, with daily exception checks during festive peaks.
-- **Core Job-to-be-Done:** Within 45 minutes, isolate the top 3 to 5 SKU-distributor exceptions by revenue at risk, confirm the root cause (delay, demand spike, transit damage, or premature aging hold), and approve targeted distributor follow-ups.
+I have spent 11+ years working in Indian retail, telecom, and distributor operations, running territories, distributor networks, and store teams. My strength sits on the business and operations side: framing the right problem, defining practical metrics, checking business logic, and designing weekly review workflows that teams actually use. I led those areas across this project family, with AI-assisted coding used to build the scripts and web pages. All numbers come from synthetic data (`Helio Retail Systems`), with zero employer or customer records used.
 
 ---
 
-## 3. Non-ERP Operational Layer
+## 1. The Operational Problem
 
-Instead of asking channel partners to replace their existing accounting software, the product operates as a read-only analytical layer on top of standard weekly exports:
-
-1. **Ingest:** Inventory snapshots, PO receipts, sell-through transactions, promoter funnel logs, and RMA returns.
-2. **Model:** Normalized star schema (4 dimensions, 5 fact tables) feeding 6 deterministic SQL KPI views.
-3. **Act:** Light WBR dashboard (`RupeeRisk Ops`), linear upside playground (`RetailPulse AI`), and structured action queue requiring explicit human sign-off.
-
----
-
-## 4. KPI, SQL & Triage Design Bar
-
-Every metric exposed to reviewers traces back to a verifiable SQL view rather than ad-hoc spreadsheet formulas:
-
-| Metric | Definition | Why It Matters in a WBR |
-| :--- | :--- | :--- |
-| **Stockout Rate** | `stockout_events / total_sku_dist_pairs` | Separates festive surge stress from steady-state baseline |
-| **PO Fill Rate** | `fulfilled_qty / ordered_qty` | Measures supplier completeness on placed orders |
-| **OTIF Rate** | `otif_orders / total_pos` | Flags chronic late delivery lanes even when fill rate looks healthy |
-| **Demo-to-Sale Conversion** | `converted_units / demo_count` | Connects shelf availability directly to field promoter ROI |
-| **Store Return Rate** | `returned_units / sell_through_units` | Isolates carrier damage and packaging clusters from SKU defects |
-| **90+d Aging Inventory** | Cost value in `90+d` bucket | Surfaces working-capital overhang before forced markdowns |
-| **Composite Risk Score** | Weighted 4-week stockout, cover, revenue-at-risk & fill rate | Ranks exceptions by financial urgency instead of raw alert count |
+Indian multi-tier distribution networks rarely lose revenue all at once. Margin and share erode quietly through four weekly blind spots:
+1. **Unmonitored stockouts** on fast-moving SKUs, especially during festive peaks.
+2. **Delayed replenishment** from late purchase orders and uncalibrated safety-stock freezes.
+3. **Aging overhang and transit damage** tying up distributor working capital and driving avoidable RMAs.
+4. **Silent churn and wasted promoter effort** when field demos happen against empty shelves.
 
 ---
 
-## 5. Verified Phase 2 Findings (`Helio Retail Systems`, FY26)
+## 2. Phase 1 Discovery (`RetailPulse AI`)
 
-Computed deterministically from the 52-week `171,026`-row synthetic warehouse:
+Phase 1 tested whether a lightweight, flat retailer summary could flag churn early using `RESEARCH PAPER-Retail_Pulse.pdf` and `AWS_Clean_Upload.csv` (`1,000` synthetic retailer rows, zero missing values):
 
-- **Revenue & Volume Scale:** `INR 223.85 Cr` net sell-through revenue across `381,118` units sold (`120` stores, `15` distributors, `36` SKUs).
-- **Festive Peak Amplification:** Overall stockout rate is `9.20%`, jumping to `29.04%` in Festive Peak (`W42–W46`) versus `7.08%` in non-festive weeks. PO fill rate averages `94.86%` (`92.00%` festive), and OTIF averages `75.56%` (`70.41%` festive).
-- **Availability Drives Promoter Conversion:** Overall demo-to-sale conversion is `40.89%`. Across `19,552` store-category weeks, conversion drops **`-14.02 pp`** as shelf gaps intensify: **`43.97%`** (`0 OOS`) to **`39.85%`** (`1-2 OOS`) to **`29.95%`** (`3+ OOS`).
-- **Return Diagnostics Pinpoint Lane Issues:** Store return rate is `2.85%` (`10,878` units, `INR 6.30 Cr`). `SH-104 GlideBot Vac S3` drives **`140`** transit-damaged units network-wide, led by **`D05 Kaveri Trade Hub`** (`72` transit-damaged + `44` packaging-issue units) — pointing to a carton and carrier audit rather than a blanket markdown.
-- **Aging Overhang Concentrated in Two Nodes:** Week 52 `90+d` aging inventory totals **`INR 12.12 L`** (`450` units across 24 SKU-distributor pairs at `D02` and `D13`).
-- **Top Week 52 Triage Exceptions:**
-  - `ACT-01 (P1)` — **`PA-101`** (`VoltPack 20000mAh PD`, `D12 Brahmaputra Trade Point`): 0 on-hand, 102 in transit, 7.3d avg delay (`Logistics Delay`).
-  - `ACT-02 (P1)` — **`PC-103`** (`HydroFloss Oral Jet`, `D02 Aravalli Trade Links`): 9 stockout days (`Forecast Spike`), `INR 2.36 L` 4-week revenue at risk.
-  - `ACT-03 (P2)` — **`PC-108`** (`ScaleIQ Body Analyzer`, `D13 Vindhya Wholesale Grid`): 24 stockout days despite `100.0%` PO fill rate due to an automated aging freeze pausing reorders too early.
+- **Baseline mix:** `520` churned (`52.0%`) vs. `480` retained (`48.0%`).
+- **Days since last order:** Avg `90.3` days overall (`133.4` churned vs. `43.6` retained; range `0`-`179`, median `93.0`).
+- **Order value & frequency:** Avg `1,036.31` AOV (`1,041.21` churned vs. `1,030.99` retained) and avg `247.9` total orders (`250.9` churned vs. `244.8` retained).
+
+**Decision gate:** A flat table flags *who* stopped ordering only after recency degrades. It cannot show *why* sales slipped or what a territory lead should approve on Monday morning. Rather than layering more complexity onto a static CSV, Phase 2 rebuilt the problem as a weekly operational warehouse and review workflow.
 
 ---
 
-## 6. Human-in-the-Loop (HITL) Guardrails
+## 3. Phase 2 MVP (`RupeeRisk Ops`)
 
-1. **Pre-aggregated grounding:** Weekly memos and draft distributor notes read only verified SQL-exported JSON aggregates.
-2. **No unattended execution:** Every recommended PO buffer, freeze override, and QA email starts in **`PENDING_REVIEW`**. Reviewers edit quantities or copy before recording an explicit **Approve** or **Escalate** decision.
-3. **Human judgment for policy collisions:** Cases like `PC-108` show why automated aging holds cannot run unchecked — a human operator must weigh working-capital rules against active stockout loss.
-4. **Transparent simulation math:** The live `RetailPulse AI` playground explicitly discloses linear formulas and separates the Phase 1 CSV baseline from FY26 INR figures.
+Using a single verified source of truth (`bi/dashboard_compact.json`, aggregated from a `171,026`-row `Helio Retail Systems` synthetic star schema across `52` ISO weeks, `36` SKUs, `15` distributors, and `120` stores), Phase 2 delivered:
+
+- **Verified FY26 baseline:** `INR 223.85 Cr` net sell-through (`381,118` units), `9.20%` overall stockout rate (`29.04%` Festive W42-W46 vs. `7.08%` non-festive), `94.86%` PO fill rate, `75.56%` OTIF, `2.85%` return rate (`INR 6.30 Cr`), and `INR 12.12 L` in `90+d` aging stock at Week 52.
+- **Root-cause insights:** Demo-to-sale conversion drops `14.02 pp` from `0 OOS` (`43.97%`) to `3+ OOS` (`29.95%`). `SH-104 GlideBot Vac S3` drives `140` transit-damaged return units network-wide (`72` at `D05 Kaveri Trade Hub` alone). `PC-108 ScaleIQ Body Analyzer` at `D13 Vindhya Wholesale Grid` recorded `24` stockout days over four weeks despite a `100.0%` PO fill rate due to an early aging hold.
+- **Human-in-the-loop governance:** All triage items start in `PENDING_REVIEW` and require explicit reviewer approval before any dispatch or email goes out.
+- **Interactive Recovery Simulator (`retail-pulse-ai/index.html`):** Reads directly from `distributor-ops-command-center/bi/dashboard_compact.json` so business stakeholders can test Region, Festive/Period, Stockout Reduction (`0-50%`), and Return Reduction (`0-50%`) scenarios live in the browser.
 
 ---
 
-## 7. Before vs. After Impact *(Modeled Benchmarks)*
+## 4. Before vs. After Impact *(Modeled Benchmarks)*
 
-> *Important: Figures below are **modeled benchmarks** derived from the synthetic FY26 dataset and standard multi-tier retail workflows. They are not historical employer results.*
+> All values below are **modeled benchmarks** derived from the synthetic `Helio Retail Systems` dataset and standard weekly review workflows, not historical employer results.
 
-| Operational Dimension | Before (Spreadsheet-Led) | After (RupeeRisk Ops WBR + HITL) | Modeled Benchmark Change |
+| Operational Dimension | Before (Spreadsheet-Led) | After (WBR + Simulator + Human Review) | Modeled Benchmark |
 | :--- | :--- | :--- | :--- |
-| **Weekly Triage Prep Time** | ~6–8 hrs manual joins & checks | ~35–45 mins human review & sign-off | ~85% less prep time |
-| **Stockout Risk Detection** | 5–7 days post-week close | Next-day Monday refresh | 4–6 days earlier |
-| **Festive Peak Stockout Rate** | `29.04%` (`W42–W46` synthetic baseline) | `14%–16%` modeled target | ~45%–50% lower peak OOS |
-| **Demo-to-Sale Recovery** | `29.95%` in `3+ OOS` category weeks | `39.85%–43.97%` target band | +4 to +10 pp modeled lift |
-| **Aging & RMA Escalation** | Quarterly warehouse review | Weekly automated alert & QA note | 60+ days faster visibility |
+| **Weekly Triage Prep Time** | ~6-8 hrs manual joins and email drafting | ~35-45 mins structured review and sign-off | ~85% less prep time |
+| **Stockout Risk Detection** | 5-7 days after week close | Next-day Monday 09:00 refresh | 4-6 days earlier |
+| **Festive Peak Stockout Rate** | `29.04%` (W42-W46 synthetic baseline) | `14%`-`16%` target with pre-peak split POs | 45%-50% lower peak OOS |
+| **Demo-to-Sale Conversion** | `29.95%` in `3+ OOS` category weeks | `39.85%`-`43.97%` target band | +4 to +10 pp lift |
+| **Aging & RMA Escalation** | Quarterly warehouse review | Weekly SKU-lane exception & QA audit note | 60+ days faster |
 
 ---
 
-## 8. Closing Note on Repository History
+## 5. Practical Lessons Learned
 
-PR #1 (`product-backbone-v0.1`) is closed without merging as superseded by the shipped `RupeeRisk Ops` repository. Both untouched Phase 1 source files (`AWS_Clean_Upload.csv` and `RESEARCH PAPER-Retail_Pulse.pdf`) remain preserved in `retail-pulse-ai`.
+1. **Frame around revenue and promoter impact, not alert volume:** Ranking `PA-101` and `PC-103` by stockout days and revenue at risk produces a shorter, actionable Monday list than raw threshold alerts.
+2. **Keep automation inside review guardrails:** The `D13` aging-freeze case (`24` OOS days despite `100.0%` fill rate) shows why blanket rules need a human check before pausing replenishment.
+3. **One source of truth prevents metric drift:** Serving the Phase 1 simulator directly from `distributor-ops-command-center/bi/dashboard_compact.json` ensures every KPI matches the live WBR dashboard.

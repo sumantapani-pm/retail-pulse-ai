@@ -1,14 +1,8 @@
-# RetailPulse AI
+# RetailPulse AI: Problem Discovery & Interactive Ops Simulator
 
-Phase 1 Problem Discovery, Research Spec & Interactive Ops Recovery Simulator for B2B Distribution
+*Phase 1 discovery, synthetic baseline scan, and interactive recovery simulator leading directly to **[RupeeRisk Ops](https://github.com/sumantapani-pm/distributor-ops-command-center)** (`171,026`-row synthetic warehouse, `Helio Retail Systems`).*
 
-**[Live Playground](https://sumantapani-pm.github.io/retail-pulse-ai/)** | **[RupeeRisk Ops Repo](https://github.com/sumantapani-pm/distributor-ops-command-center)** | **[Live WBR Dashboard](https://sumantapani-pm.github.io/distributor-ops-command-center/)** | **[Discovery-to-MVP Case Study](docs/DISCOVERY_TO_MVP_CASE_STUDY.md)**
-
-*Disclosure: Built on synthetic data (`Helio Retail Systems` in Phase 2 and a 1,000-row synthetic sample CSV in Phase 1). Zero proprietary employer or customer records are used. All simulator upside outputs are modeled linear estimates, not historical results.*
-
-Indian B2B distributors rarely lose revenue overnight. It erodes across delayed replenishment, unmonitored stockouts, aging inventory, and silent account churn. **RetailPulse AI** started as the Phase 1 problem framing, research write-up, and churn dataset check; that discovery directly produced the working Phase 2 prototype **[RupeeRisk Ops](https://github.com/sumantapani-pm/distributor-ops-command-center)**, backed by a 171,026-row synthetic retail star schema and human-reviewed triage queue.
-
-**Phase 1 Assets:** `RESEARCH PAPER-Retail_Pulse.pdf` · `AWS_Clean_Upload.csv` · Standalone HTML/JS Recovery Simulator (`index.html`) · Case Study (`docs/DISCOVERY_TO_MVP_CASE_STUDY.md`)
+**[Live Simulator Playground](https://sumantapani-pm.github.io/retail-pulse-ai/)** | **[Live RupeeRisk Ops WBR](https://sumantapani-pm.github.io/distributor-ops-command-center/)** | **[Discovery-to-MVP Case Study](docs/DISCOVERY_TO_MVP_CASE_STUDY.md)** | **[RupeeRisk Ops Source Repo](https://github.com/sumantapani-pm/distributor-ops-command-center)**
 
 ---
 
@@ -18,59 +12,59 @@ I have spent 11+ years working in Indian retail, telecom, and distributor operat
 
 ---
 
-## Phase 1 Baseline: Honest `AWS_Clean_Upload.csv` Scan
+## What This Repo Contains
 
-Direct scan of the untouched Phase 1 sample dataset (`AWS_Clean_Upload.csv`, prepared for initial no-code churn exploration):
-
-| Attribute | Exact Value | Notes |
-| :--- | ---: | :--- |
-| **Rows** | `1,000` | Unique IDs `RET_0001` through `RET_1000` |
-| **Columns** | `5` | `RetailerID`, `DaysSinceLastOrder`, `AvgOrderValue`, `TotalOrders`, `Churned_YesNo` |
-| **Churned Share** | `52.0%` | `520` churned (`1`) vs. `480` retained (`0`) |
-| **Avg Days Since Last Order** | `90.3` | Min `0`, median `93.0`, max `179` days |
-| **Avg Order Value (AOV)** | `1,036.31` | Min `50.46`, median `1,066.95`, max `1,998.74` (unitless sample scale) |
-| **Avg Total Orders** | `247.9` | Min `1`, median `242.5`, max `499` orders |
-
-**Operational limitation learned in Phase 1:** A flat 5-column retailer table cannot separate stockout-driven lost sales from demand slowdown, carrier damage, or aging freezes. That gap motivated the normalized multi-fact star schema and SKU-distributor triage layer built in Phase 2.
+- **[`index.html`](index.html):** Standalone light-theme **RetailPulse AI | Interactive Ops & Recovery Simulator** (zero backend, zero external CDN). Reads directly from `distributor-ops-command-center/bi/dashboard_compact.json` (`171,026` rows, `Helio Retail Systems` synthetic data) for live Region filtering, Festive/Period toggling, Stockout and Return reduction sliders, sortable Distributor Focus diagnostics, and a one-click simulation note export.
+- **[`docs/DISCOVERY_TO_MVP_CASE_STUDY.md`](docs/DISCOVERY_TO_MVP_CASE_STUDY.md):** One-page Notion/GitHub-ready summary bridging Phase 1 problem discovery to Phase 2 MVP execution, with before/after impact explicitly labeled as modeled benchmarks.
+- **[`AWS_Clean_Upload.csv`](AWS_Clean_Upload.csv):** Preserved Phase 1 flat sample dataset (`1,000` rows) prepared for initial churn exploration.
+- **[`RESEARCH PAPER-Retail_Pulse.pdf`](RESEARCH%20PAPER-Retail_Pulse.pdf):** Preserved Phase 1 research write-up on Indian B2B distributor leakage, recovery delays, aging inventory, and retention risk.
 
 ---
 
-## Phase 1 to Phase 2 Mapping (`retail-pulse-ai` to `RupeeRisk Ops`)
+## Phase 1 Discovery -> Phase 2 RupeeRisk Ops Bridge
 
-Rather than replacing a distributor's existing accounting platform, the product hypothesis focuses on a lightweight operational intelligence layer that turns exported logs into weekly triage decisions with explicit human sign-off.
-
-| Discovery Track (Phase 1) | Shipped in RupeeRisk Ops (Phase 2) | Verified FY26 Evidence (`Helio Retail Systems`) |
+| Dimension | Phase 1: RetailPulse AI (Discovery) | Phase 2: RupeeRisk Ops (Shipped MVP) |
 | :--- | :--- | :--- |
-| Flat `1,000`-row retailer sample | Normalized 52-week star schema (4 dims, 5 facts) | `171,026` rows, `INR 223.85 Cr` net sell-through, `381,118` units sold |
-| Generic availability blind spot | Stockout rate split by seasonal peak vs. baseline | `9.20%` FY26 stockout rate (`29.04%` Festive W42–46 vs. `7.08%` non-festive) |
-| Replenishment SLA tracking | PO fill rate and OTIF tracking across 13,772 POs | `94.86%` PO fill rate, `75.56%` OTIF rate |
-| Field execution impact hypothesis | Promoter demo-to-sale funnel linked to OOS bands | `40.89%` overall conversion; `-14.02 pp` drop at 3+ OOS (`43.97%` -> `39.85%` -> `29.95%`) |
-| Return & damage tracking | Reason-coded RMA diagnostics & lane clusters | `2.85%` return rate; `140` `SH-104` transit-damaged units led by `D05 Kaveri Trade Hub` |
-| Dead-stock / aging risk | Weekly 90+d aging alert view with cost tracking | `INR 12.12 L` in 90+d aging stock at W52 (450 units across `D02` and `D13`) |
-| Automated alert fatigue risk | Ranked W52 triage queue with HITL gate | `PA-101`, `PC-103`, `PC-108` flagged; all draft actions held at `PENDING_REVIEW` |
+| **Core Question** | Can a flat CSV flag B2B retailers at risk of silent churn? | Where are stockouts, aging stock, delays, and returns eroding revenue and promoter conversion each week? |
+| **Data Source & Scale** | `AWS_Clean_Upload.csv` (`1,000` rows, `5` columns) | `Helio Retail Systems` synthetic star schema (`171,026` rows, `52` ISO weeks, `36` SKUs, `15` distributors, `120` stores) |
+| **Data Model** | Single flat table (`RetailerID`, recency, AOV, orders, churn flag) | 4 dimension tables + 5 fact tables + 6 SQL KPI views (PostgreSQL, BigQuery, SQLite mirror) |
+| **Key Verified Finding** | `52.0%` churned; recency separates churned (`133.4d`) vs. retained (`43.6d`), while AOV and order counts stay flat | `INR 223.85 Cr` net sell-through; `9.20%` stockout rate (`29.04%` Festive W42-W46); `14.02 pp` demo-to-sale conversion drop at `3+` OOS SKUs |
+| **Operational Output** | Research paper + initial churn hypothesis | [Live WBR Dashboard](https://sumantapani-pm.github.io/distributor-ops-command-center/), [Interactive Simulator](https://sumantapani-pm.github.io/retail-pulse-ai/), Week 52 ops brief, and human-reviewed triage queue |
+| **Review Control** | Human-led commercial interpretation | Explicit `PENDING_REVIEW -> APPROVED / ESCALATED` human sign-off before any action or email dispatch |
 
 ---
 
-## Interactive Recovery Simulator (`index.html`)
+## Phase 1 Baseline Scan: `AWS_Clean_Upload.csv`
 
-The root GitHub Pages app at **[sumantapani-pm.github.io/retail-pulse-ai](https://sumantapani-pm.github.io/retail-pulse-ai/)** embeds the exact SQL-aggregated JSON exported by RupeeRisk Ops (`bi/dashboard_compact.json`) with zero external dependencies and zero backend calls:
+Exact figures computed directly from the preserved `1,000`-row file (`RET_0001` through `RET_1000`, zero missing values):
 
-- Filter by **Region** (`All`, `Central`, `East`, `North`, `South`, `West`) and **Period** (`Full FY26`, `Festive W42-46`, `Non-Festive`).
-- Test **Stockout Reduction** (`0%` to `50%`) and **Return Reduction** (`0%` to `50%`) levers using transparent linear formulas computed directly from verified lost units, average unit price, and verified `return_value`.
-- Sort the **Distributor Focus** table across stockout rate, fill rate, OTIF, lost units, revenue, returns, and demo-to-sale conversion.
-- Copy a structured simulation brief in one click via **Copy Simulation Note**.
-- Review the clearly separated **Phase 1 `AWS_Clean_Upload.csv` baseline** card without mixing sample scales with FY26 INR figures.
+| Metric | Overall (`n = 1,000`) | Retained (`Churned_YesNo = 0`) | Churned (`Churned_YesNo = 1`) |
+| :--- | ---: | ---: | ---: |
+| **Row Count / Share** | `1,000` (`100.0%`) | `480` (`48.0%`) | `520` (`52.0%`) |
+| **Avg `DaysSinceLastOrder`** | `90.3` days (range `0`-`179`, median `93.0`) | `43.6` days | `133.4` days |
+| **Avg `AvgOrderValue`** | `1,036.31` (range `50.46`-`1,998.74`, median `1,066.96`) | `1,030.99` | `1,041.21` |
+| **Avg `TotalOrders`** | `247.9` (range `1`-`499`, median `242.5`) | `244.8` | `250.9` |
+
+**Why Phase 1 moved to Phase 2:** In this flat sample, churn separates almost entirely on `DaysSinceLastOrder` (`133.4` vs. `43.6` days) while `AvgOrderValue` and `TotalOrders` remain nearly identical across both groups. In day-to-day Indian channel operations, a manager needs weekly visibility into *why* orders slow down: shelf stockouts, late purchase orders, aging freezes, or transit damage clusters. Phase 2 models those upstream operational causes directly.
 
 ---
 
-## Repository Contents & History Note
+## Interactive Playground & Single Source of Truth
 
-- `index.html` — Standalone light-theme interactive ops & recovery simulator served on GitHub Pages.
-- `docs/DISCOVERY_TO_MVP_CASE_STUDY.md` — 1-page GitHub/Notion-ready case study covering problem framing, KPI design, verified Phase 2 findings, HITL guardrails, and modeled benchmarks.
-- `AWS_Clean_Upload.csv` — Original untouched Phase 1 sample dataset (`1,000` rows, `5` columns).
-- `RESEARCH PAPER-Retail_Pulse.pdf` — Original untouched Phase 1 research paper.
-- **PR #1 note:** PR #1 (`product-backbone-v0.1`) is closed without merging as superseded by the shipped RupeeRisk Ops repository; the branch remains available in history for reference.
+The live playground at **[sumantapani-pm.github.io/retail-pulse-ai](https://sumantapani-pm.github.io/retail-pulse-ai/)** does not duplicate or fork the warehouse payload. It reads directly from the verified JSON export served by RupeeRisk Ops:
+
+`https://sumantapani-pm.github.io/distributor-ops-command-center/bi/dashboard_compact.json`
+
+Verified FY26 headline baseline loaded at runtime (`Helio Retail Systems`, Dec 29, 2025 to Dec 27, 2026):
+- **Net Sell-Through Revenue:** `INR 223.85 Cr` (`381,118` units sold, `INR 92.17 Cr` gross margin)
+- **Overall Stockout Rate:** `9.20%` (`29.04%` Festive W42-W46 vs. `7.08%` non-festive)
+- **PO Fill Rate / OTIF:** `94.86%` fill rate (`92.00%` festive) and `75.56%` OTIF (`70.41%` festive)
+- **Demo-to-Sale Conversion:** `40.89%` overall (`43.97%` at `0 OOS` vs. `29.95%` at `3+ OOS`)
+- **Store Return Rate:** `2.85%` (`10,878` returned units, `INR 6.30 Cr` return value)
+- **90+d Aging Inventory (W52):** `INR 12.12 L` concentrated at `D02` and `D13`
+
+---
 
 ## Author
 
-**Sumanta Pani** · [LinkedIn](https://www.linkedin.com/in/sumantapani-pm) · sumantapn89@gmail.com
+**Sumanta Pani** · [LinkedIn](https://www.linkedin.com/in/sumantapani-pm) · [sumantapn89@gmail.com](mailto:sumantapn89@gmail.com)
