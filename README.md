@@ -32,6 +32,9 @@ All figures below come directly from the preserved [`AWS_Clean_Upload.csv`](AWS_
 | **Avg `TotalOrders`** | **`247.9`** (range `1`-`499`, median `242.5`) | `244.8` | `250.9` |
 
 **Held-Out Test Metrics (`n = 200`, L2 Logistic Regression, `l2_lambda = 1.0`, threshold `0.50`):**
+<p>
+  <img src="https://raw.githubusercontent.com/sumantapani-pm/retail-pulse-ai/main/churn-predictor.jpg" alt="RetailPulse AI B2B Churn Risk Predictor" width="100%" />
+</p>
 
 | Evaluation Metric | Held-Out Test (`n = 200`) | Train Split (`n = 800`) | Context |
 | :--- | ---: | ---: | :--- |
@@ -40,6 +43,9 @@ All figures below come directly from the preserved [`AWS_Clean_Upload.csv`](AWS_
 | **Recall** | **`1.0000`** | `1.0000` | Zero missed churned rows on held-out split |
 | **F1 Score** | **`1.0000`** | `0.9940` | Balanced across `104` pos / `96` neg |
 | **ROC-AUC** | **`1.0000`** | `1.0000` | Exact Mann-Whitney rank-sum AUC |
+<p>
+  <img src="https://raw.githubusercontent.com/sumantapani-pm/retail-pulse-ai/main/simulator.jpg" alt="RetailPulse AI Recovery Simulator" width="100%" />
+</p>
 
 ### Key B2B Churn & Retention Takeaways
 
