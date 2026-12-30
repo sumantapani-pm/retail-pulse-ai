@@ -4,7 +4,7 @@ B2B Retailer Churn Discovery, Research Spec & Risk Scoring Prototype
 
 **[Live Churn Predictor](https://sumantapani-pm.github.io/retail-pulse-ai/churn.html)** | **[Live Recovery Simulator](https://sumantapani-pm.github.io/retail-pulse-ai/)** | **[Discovery Case Study](docs/DISCOVERY_TO_MVP_CASE_STUDY.md)** | **[RupeeRisk Ops WBR](https://sumantapani-pm.github.io/distributor-ops-command-center/)**
 
-Phase 2 Operational Warehouse: [RupeeRisk Ops (`distributor-ops-command-center`)](https://github.com/sumantapani-pm/distributor-ops-command-center)
+Phase 2 Operational Warehouse: [RupeeRisk Ops (`distributor-ops-command-center`)](https://github.com/sumantapani-pm/distributor-ops-command-center) · Portfolio Hub: [sumantapani-pm.github.io](https://sumantapani-pm.github.io/)
 
 *Disclosure: Built on a 100% synthetic B2B retailer sample (`AWS_Clean_Upload.csv`, zero proprietary records); Sumanta Pani owns problem framing, metric definitions, business-logic checks, and operational recommendations, with AI-assisted coding used during build.*
 
