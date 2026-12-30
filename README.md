@@ -41,6 +41,7 @@ All figures below come directly from the preserved [`AWS_Clean_Upload.csv`](AWS_
 | **F1 Score** | **`1.0000`** | `0.9940` | Balanced across `104` pos / `96` neg |
 | **ROC-AUC** | **`1.0000`** | `1.0000` | Exact Mann-Whitney rank-sum AUC |
 
+<p><img src="https://raw.githubusercontent.com/sumantapani-pm/retail-pulse-ai/main/churn-predictor.jpg" alt="RetailPulse AI B2B Churn Risk Predictor" width="100%" /></p>
 
 ### Key B2B Churn & Retention Takeaways
 
@@ -48,6 +49,8 @@ All figures below come directly from the preserved [`AWS_Clean_Upload.csv`](AWS_
 2. **Transparent synthetic separability check:** In `AWS_Clean_Upload.csv`, `Churned_YesNo` splits cleanly at `DaysSinceLastOrder > 90` (retained `0`-`90`, churned `91`-`179`). That deterministic rule explains the `1.0000` held-out test metrics; real distributor churn is substantially noisier and requires operational signals beyond invoice recency.
 3. **Why risk tiers still need plain-English triage:** [`churn.html`](churn.html) maps probabilities into actionable review queues (`Low <35%`, `Medium 35-65%`, `High >65%`) with suggested sales and operations checks before sending outreach.
 4. **Why Phase 2 (`RupeeRisk Ops`) went deeper:** Because flat recency cannot reveal *why* an account stopped reordering, Phase 2 ([`distributor-ops-command-center`](https://github.com/sumantapani-pm/distributor-ops-command-center)) tracks weekly stockouts, late POs, aging freezes, promoter conversion (`14.02 pp` drop at `3+` OOS SKUs), and transit returns across a `171,026`-row star schema.
+
+<p><img src="https://raw.githubusercontent.com/sumantapani-pm/retail-pulse-ai/main/simulator.jpg" alt="RetailPulse AI Recovery Simulator" width="100%" /></p>
 
 ---
 
