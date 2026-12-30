@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetailPulse AI | B2B Churn Risk Predictor</title>
+  <style>
+    :root {
+      --canvas: #f4f5f7;
+      --surface: #ffffff;
+      --surface-muted: #f9fafb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --navy: #0f3d5e;
+      --navy-hover: #0b2e47;
+      --navy-tint: #eef3f7;
+      --navy-border: #cddbe6;
+      --red: #b91c1c;
+      --red-tint: #fef2f2;
+      --red-border: #fecaca;
+      --amber: #b45309;
+      --amber-tint: #fffbeb;
+      --amber-border: #fde68a;
+      --green: #15803d;
+      --green-tint: #f0fdf4;
+      --green-border: #bbf7d0;
+      --text: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a { color: var(--navy); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 22px 24px 44px; }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (min-width: 960px) {
+      .header {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+    @media (min-width: 640px) {
+      .brand-title { font-size: 23px; }
+    }
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .link-pill:hover {
+      background: var(--navy-tint);
+      border-color: var(--navy-border);
+      text-decoration: none;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--green-border);
+      background: var(--green-tint);
+      color: var(--green);
+      white-space: nowrap;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: var(--navy-tint);
+      color: var(--navy);
+      border: 1px solid var(--navy-border);
+      white-space: nowrap;
+    }
+    .tag-red { background: var(--red-tint); color: var(--red); border-color: var(--red-border); }
+    .tag-amber { background: var(--amber-tint); color: var(--amber); border-color: var(--amber-border); }
+    .tag-green { background: var(--green-tint); color: var(--green); border-color: var(--green-border); }
+    .tag-neutral { background: var(--surface-muted); color: var(--text-secondary); border-color: var(--border); }
+
+    /* Main Grid */
+    .main-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1.05fr 1fr;
+        align-items: start;
+      }
+    }
+
+    /* Presets */
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 560px) {
+      .preset-row { grid-template-columns: repeat(3, 1fr); }
+    }
+    .preset-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      cursor: pointer;
+      color: var(--text);
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+    .preset-btn:hover {
+      background: var(--navy-tint);
+      border-color: var(--navy-border);
+    }
+    .preset-btn.active {
+      background: var(--navy-tint);
+      border-color: var(--navy);
+      box-shadow: 0 0 0 1px var(--navy);
+    }
+    .preset-btn .p-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      display: block;
+    }
+    .preset-btn .p-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Sliders & Inputs */
+    .input-group {
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .input-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .input-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .input-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    input[type="number"] {
+      width: 96px;
+      height: 32px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--navy);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    input[type="number"]:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px var(--navy-tint);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      outline: none;
+      margin: 12px 0 6px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 0 14px;
+      height: 36px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-muted); color: var(--text); }
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--navy-hover);
+      border-color: var(--navy-hover);
+    }
+    .btn-copied {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    /* Prediction Output */
+    .score-card {
+      border-top: 4px solid var(--navy);
+    }
+    .score-card.low { border-top-color: var(--green); }
+    .score-card.medium { border-top-color: var(--amber); }
+    .score-card.high { border-top-color: var(--red); }
+
+    .score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .prob-big {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+    }
+    .prob-big.low { color: var(--green); }
+    .prob-big.medium { color: var(--amber); }
+    .prob-big.high { color: var(--red); }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid;
+    }
+    .tier-badge.low { background: var(--green-tint); color: var(--green); border-color: var(--green-border); }
+    .tier-badge.medium { background: var(--amber-tint); color: var(--amber); border-color: var(--amber-border); }
+    .tier-badge.high { background: var(--red-tint); color: var(--red); border-color: var(--red-border); }
+
+    .gauge-wrap {
+      margin: 14px 0 6px;
+    }
+    .gauge-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #bbf7d0 0%, #bbf7d0 35%, #fde68a 35%, #fde68a 65%, #fecaca 65%, #fecaca 100%);
+      border: 1px solid var(--border-strong);
+    }
+    .gauge-marker {
+      position: absolute;
+      top: -4px;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: #111827;
+      transform: translateX(-50%);
+      transition: left 140ms ease;
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .ops-box {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+    .ops-box.low { border-color: var(--green-border); background: var(--green-tint); }
+    .ops-box.medium { border-color: var(--amber-border); background: var(--amber-tint); }
+    .ops-box.high { border-color: var(--red-border); background: var(--red-tint); }
+    .ops-box-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+    .ops-box-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Feature Impact Bars */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+    .impact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .impact-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 70px;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+    @media (max-width: 480px) {
+      .impact-row {
+        grid-template-columns: 118px 1fr 62px;
+        gap: 6px;
+      }
+    }
+    .impact-track {
+      position: relative;
+      height: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .impact-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border-strong);
+    }
+    .impact-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      transition: left 140ms ease, width 140ms ease;
+    }
+
+    /* Copy Fallback */
+    .copy-fallback {
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .copy-fallback.visible { display: flex; }
+    .copy-fallback textarea {
+      width: 100%;
+      min-height: 115px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      padding: 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    /* Model Transparency */
+    .section-gap { margin-top: 16px; }
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .metrics-strip { grid-template-columns: repeat(5, 1fr); }
+    }
+    .metric-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 11px;
+    }
+    .metric-box .k {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .metric-box .v {
+      margin-top: 2px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .transparency-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 860px) {
+      .transparency-grid {
+        grid-template-columns: 1fr 1.2fr;
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    th {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    td.left, th.left { text-align: left; }
+    td.right, th.right { text-align: right; }
+    .cm-good { background: var(--green-tint); color: var(--green); font-weight: 700; }
+    .cm-bad { background: var(--red-tint); color: var(--red); font-weight: 600; }
+
+    .caveat-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--amber-tint);
+      border: 1px solid var(--amber-border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .role-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--navy-tint);
+      border: 1px solid var(--navy-border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    @media (min-width: 768px) {
+      .footer {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1 class="brand-title">RetailPulse AI | B2B Churn Risk Predictor</h1>
+        <p class="brand-sub">L2 Logistic Regression trained on <span class="mono">AWS_Clean_Upload.csv</span> (1,000 synthetic retailer rows, 80/20 stratified split, seed 42)</p>
+      </div>
+      <div class="header-links">
+        <span class="status-pill" id="modelStatusPill"><span class="dot"></span><span id="modelStatusText">Model Loaded</span></span>
+        <a class="link-pill" href="index.html">Recovery Simulator</a>
+        <a class="link-pill" href="docs/DISCOVERY_TO_MVP_CASE_STUDY.md" target="_blank" rel="noopener">Case Study</a>
+        <a class="link-pill" href="https://sumantapani-pm.github.io/distributor-ops-command-center/" target="_blank" rel="noopener">RupeeRisk Ops WBR</a>
+      </div>
+    </header>
+
+    <section class="main-grid">
+      <!-- Input Panel -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Retailer Account Inputs</h2>
+            <p class="card-sub">Adjust sliders or pick a real held-out CSV preset from <span class="mono">AWS_Clean_Upload.csv</span></p>
+          </div>
+          <span class="tag">3 Features</span>
+        </div>
+
+        <div class="preset-row" id="presetRow"></div>
+
+        <div class="input-group">
+          <div class="input-top">
+            <div>
+              <div class="input-label">Days Since Last Order</div>
+              <div class="input-hint tabular">Range: 0 to 180 days (CSV mean: 90.3)</div>
+            </div>
+            <input type="number" id="daysInput" min="0" max="180" step="1" value="86" aria-label="Days Since Last Order" />
+          </div>
+          <input type="range" id="daysSlider" min="0" max="180" step="1" value="86" />
+          <div class="slider-ticks tabular"><span>0d</span><span>90d</span><span>180d</span></div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-top">
+            <div>
+              <div class="input-label">Avg Order Value (INR)</div>
+              <div class="input-hint tabular">Range: 50 to 2,000 (CSV mean: 1,036.31)</div>
+            </div>
+            <input type="number" id="aovInput" min="50" max="2000" step="1" value="1950" aria-label="Average Order Value" />
+          </div>
+          <input type="range" id="aovSlider" min="50" max="2000" step="1" value="1950" />
+          <div class="slider-ticks tabular"><span>50</span><span>1,000</span><span>2,000</span></div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-top">
+            <div>
+              <div class="input-label">Total Orders</div>
+              <div class="input-hint tabular">Range: 1 to 500 orders (CSV mean: 247.9)</div>
+            </div>
+            <input type="number" id="ordersInput" min="1" max="500" step="1" value="78" aria-label="Total Orders" />
+          </div>
+          <input type="range" id="ordersSlider" min="1" max="500" step="1" value="78" />
+          <div class="slider-ticks tabular"><span>1</span><span>250</span><span>500</span></div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn" id="resetBtn" type="button">Reset to Median</button>
+          <button class="btn btn-primary" id="copyNoteBtn" type="button">Copy Risk Note</button>
+        </div>
+
+        <div class="copy-fallback" id="copyFallback">
+          <div class="card-sub">Clipboard access was restricted in this browser. Select and copy the risk note below:</div>
+          <textarea id="copyFallbackText" readonly></textarea>
+        </div>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="card score-card medium" id="scoreCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Predicted Churn Risk</h2>
+            <p class="card-sub" id="presetLabelNote">Borderline Watchlist Account</p>
+          </div>
+          <span class="tag tag-neutral mono">P(churn = 1)</span>
+        </div>
+
+        <div class="score-hero">
+          <div>
+            <div class="prob-big medium tabular" id="probDisplay">--</div>
+            <div class="card-sub tabular" id="logitDisplay">Log-odds: --</div>
+          </div>
+          <span class="tier-badge medium" id="tierBadge">Medium Risk</span>
+        </div>
+
+        <div class="gauge-wrap">
+          <div class="gauge-track">
+            <div class="gauge-marker" id="gaugeMarker" style="left:50%;"></div>
+          </div>
+          <div class="gauge-labels tabular">
+            <span>Low (&lt;35%)</span>
+            <span>Medium (35-65%)</span>
+            <span>High (&gt;65%)</span>
+          </div>
+        </div>
+
+        <div class="ops-box medium" id="opsBox">
+          <div class="ops-box-title">Suggested Ops Action</div>
+          <p class="ops-box-text" id="opsActionText">--</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="card-title" style="font-size:13.5px;margin-bottom:4px;">Feature Impact Breakdown (Log-Odds Contribution)</div>
+        <p class="card-sub" style="margin-bottom:10px;">Positive values push risk toward churn (<span style="color:var(--red);font-weight:600;">red</span>). Negative values pull toward retention (<span style="color:var(--green);font-weight:600;">green</span>).</p>
+        <div class="impact-list" id="impactList"></div>
+      </div>
+    </section>
+
+    <!-- Model Transparency Card -->
+    <section class="card section-gap">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Model Transparency Card (Held-Out Test Set, n = 200)</h2>
+          <p class="card-sub">Pure-Python L2 Logistic Regression (<span class="mono">scripts/train_churn_model.py</span>, L2 lambda = <span class="tabular" id="metaLambda">1.0</span>, seed = <span class="tabular" id="metaSeed">42</span>, converged in <span class="tabular" id="metaIters">9</span> iterations)</p>
+        </div>
+        <span class="tag">Verified JSON Params</span>
+      </div>
+
+      <div class="metrics-strip tabular">
+        <div class="metric-box"><div class="k">Accuracy</div><div class="v" id="mAcc">--</div></div>
+        <div class="metric-box"><div class="k">Precision</div><div class="v" id="mPrec">--</div></div>
+        <div class="metric-box"><div class="k">Recall</div><div class="v" id="mRec">--</div></div>
+        <div class="metric-box"><div class="k">F1 Score</div><div class="v" id="mF1">--</div></div>
+        <div class="metric-box"><div class="k">ROC-AUC</div><div class="v" id="mAuc">--</div></div>
+      </div>
+
+      <div class="transparency-grid">
+        <div>
+          <div class="card-title" style="font-size:13px;margin-bottom:8px;">Confusion Matrix (Threshold 0.50, Test n = 200)</div>
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Actual \ Pred</th>
+                <th>Pred Retained (0)</th>
+                <th>Pred Churned (1)</th>
+              </tr>
+            </thead>
+            <tbody class="tabular">
+              <tr>
+                <th class="left">Actual Retained (0)</th>
+                <td class="cm-good" id="cmTn">--</td>
+                <td class="cm-bad" id="cmFp">--</td>
+              </tr>
+              <tr>
+                <th class="left">Actual Churned (1)</th>
+                <td class="cm-bad" id="cmFn">--</td>
+                <td class="cm-good" id="cmTp">--</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="card-sub tabular" style="margin-top:8px;" id="trainSummaryNote">Training split (n = 800): --</p>
+        </div>
+
+        <div>
+          <div class="card-title" style="font-size:13px;margin-bottom:8px;">Fitted Scaler &amp; Standardized Coefficients</div>
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Term</th>
+                <th class="right">Train Mean</th>
+                <th class="right">Train Std</th>
+                <th class="right">Weight (w)</th>
+              </tr>
+            </thead>
+            <tbody class="tabular mono" id="coefTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="caveat-box">
+        <strong>Synthetic Separability Note:</strong> On <span class="mono">AWS_Clean_Upload.csv</span>, the churn label (<span class="mono">Churned_YesNo</span>) separates cleanly at <span class="mono">DaysSinceLastOrder &gt; 90</span> (retained: <span class="tabular">0-90</span> days; churned: <span class="tabular">91-179</span> days). That explains both the dominant recency coefficient (<span class="tabular">+7.0891</span>) and the <span class="tabular">1.0000</span> held-out test metrics. Real-world distributor churn is noisier, which is why Phase 2 (<a href="https://sumantapani-pm.github.io/distributor-ops-command-center/" target="_blank" rel="noopener">RupeeRisk Ops</a>) tracks weekly stockouts, PO delays, aging holds, promoter conversion, and transit returns instead of recency alone.
+      </div>
+
+      <div class="role-box">
+        <strong>Context &amp; Disclosure:</strong> I have spent 11+ years working in Indian retail, telecom, and distributor operations, running territories, distributor networks, and store teams. My strength sits on the business and operations side: framing the right problem, defining practical metrics, checking business logic, and designing weekly review workflows that teams actually use. I led those areas across this project family, with AI-assisted coding used to build the scripts and web pages. All numbers come from synthetic data (<span class="mono">Helio Retail Systems</span>), with zero employer or customer records used.
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        Parameters: <a href="data/churn_model_params.json" target="_blank" rel="noopener"><span class="mono">data/churn_model_params.json</span></a> · Trainer: <a href="scripts/train_churn_model.py" target="_blank" rel="noopener"><span class="mono">scripts/train_churn_model.py</span></a>
+      </div>
+      <div>
+        Sumanta Pani · <a href="https://github.com/sumantapani-pm/retail-pulse-ai" target="_blank" rel="noopener">retail-pulse-ai</a> · <a href="https://www.linkedin.com/in/sumantapani-pm" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MODEL_PARAMS = {
+        "model": "L2-Regularized Logistic Regression (Pure Python Newton-Raphson)",
+        "dataset": "AWS_Clean_Upload.csv",
+        "split": {
+          "strategy": "80/20 stratified split",
+          "seed": 42,
+          "train_rows": 800,
+          "test_rows": 200,
+          "l2_lambda": 1.0,
+          "iterations": 9
+        },
+        "features": ["DaysSinceLastOrder", "AvgOrderValue", "TotalOrders"],
+        "scaler": {
+          "mean": [89.93, 1033.2261375, 248.63],
+          "std": [51.7902992847, 546.9303839338, 143.6169143938]
+        },
+        "coefficients": {
+          "intercept": 0.1633902212,
+          "weights": [7.0891413793, 0.1705175217, -0.049700962]
+        },
+        "risk_tiers": {
+          "low_max": 0.35,
+          "medium_max": 0.65
+        },
+        "train_metrics": {
+          "n_samples": 800,
+          "accuracy": 0.9938,
+          "precision": 0.9881,
+          "recall": 1.0,
+          "f1": 0.994,
+          "roc_auc": 1.0,
+          "confusion_matrix": {"tn": 379, "fp": 5, "fn": 0, "tp": 416}
+        },
+        "test_metrics": {
+          "n_samples": 200,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "roc_auc": 1.0,
+          "confusion_matrix": {"tn": 96, "fp": 0, "fn": 0, "tp": 104}
+        },
+        "presets": [
+          {
+            "label": "Active Low-Risk Account",
+            "retailer_id": "RET_0734",
+            "DaysSinceLastOrder": 77,
+            "AvgOrderValue": 270.56,
+            "TotalOrders": 432,
+            "actual_churned": 0
+          },
+          {
+            "label": "Borderline Watchlist Account",
+            "retailer_id": "RET_0197",
+            "DaysSinceLastOrder": 86,
+            "AvgOrderValue": 1950.37,
+            "TotalOrders": 78,
+            "actual_churned": 0
+          },
+          {
+            "label": "Dormant High-Risk Account",
+            "retailer_id": "RET_0008",
+            "DaysSinceLastOrder": 102,
+            "AvgOrderValue": 1609.1,
+            "TotalOrders": 252,
+            "actual_churned": 1
+          }
+        ]
+      };
+
+      var state = {
+        params: MODEL_PARAMS,
+        days: 86,
+        aov: 1950.37,
+        orders: 78,
+        activePresetIdx: 1,
+        presetNote: "Preset: RET_0197 (Borderline Watchlist Account)"
+      };
+
+      var els = {
+        presetRow: document.getElementById("presetRow"),
+        daysSlider: document.getElementById("daysSlider"),
+        daysInput: document.getElementById("daysInput"),
+        aovSlider: document.getElementById("aovSlider"),
+        aovInput: document.getElementById("aovInput"),
+        ordersSlider: document.getElementById("ordersSlider"),
+        ordersInput: document.getElementById("ordersInput"),
+        resetBtn: document.getElementById("resetBtn"),
+        copyNoteBtn: document.getElementById("copyNoteBtn"),
+        copyFallback: document.getElementById("copyFallback"),
+        copyFallbackText: document.getElementById("copyFallbackText"),
+        scoreCard: document.getElementById("scoreCard"),
+        presetLabelNote: document.getElementById("presetLabelNote"),
+        probDisplay: document.getElementById("probDisplay"),
+        logitDisplay: document.getElementById("logitDisplay"),
+        tierBadge: document.getElementById("tierBadge"),
+        gaugeMarker: document.getElementById("gaugeMarker"),
+        opsBox: document.getElementById("opsBox"),
+        opsActionText: document.getElementById("opsActionText"),
+        impactList: document.getElementById("impactList"),
+        metaLambda: document.getElementById("metaLambda"),
+        metaSeed: document.getElementById("metaSeed"),
+        metaIters: document.getElementById("metaIters"),
+        mAcc: document.getElementById("mAcc"),
+        mPrec: document.getElementById("mPrec"),
+        mRec: document.getElementById("mRec"),
+        mF1: document.getElementById("mF1"),
+        mAuc: document.getElementById("mAuc"),
+        cmTn: document.getElementById("cmTn"),
+        cmFp: document.getElementById("cmFp"),
+        cmFn: document.getElementById("cmFn"),
+        cmTp: document.getElementById("cmTp"),
+        trainSummaryNote: document.getElementById("trainSummaryNote"),
+        coefTbody: document.getElementById("coefTbody"),
+        modelStatusText: document.getElementById("modelStatusText")
+      };
+
+      function sigmoid(z) {
+        if (z >= 0) {
+          var ez = Math.exp(-z);
+          return 1 / (1 + ez);
+        }
+        var ep = Math.exp(z);
+        return ep / (1 + ep);
+      }
+
+      function predictChurn(days, aov, orders, params) {
+        var vals = [days, aov, orders];
+        var mu = params.scaler.mean;
+        var sd = params.scaler.std;
+        var w = params.coefficients.weights;
+        var intercept = params.coefficients.intercept;
+        var contribs = [];
+        var logit = intercept;
+        for (var i = 0; i < vals.length; i++) {
+          var z = (vals[i] - mu[i]) / sd[i];
+          var c = w[i] * z;
+          logit += c;
+          contribs.push({
+            feature: params.features[i],
+            raw: vals[i],
+            z: z,
+            weight: w[i],
+            contribution: c
+          });
+        }
+        return {
+          probability: sigmoid(logit),
+          logit: logit,
+          intercept: intercept,
+          contributions: contribs
+        };
+      }
+
+      function getTierInfo(prob, days) {
+        if (prob < state.params.risk_tiers.low_max) {
+          return {
+            key: "low",
+            label: "Low Risk (<35%)",
+            action: "Maintain normal replenishment cadence. Keep this retailer in standard automated reorder checks and review once per month."
+          };
+        }
+        if (prob <= state.params.risk_tiers.medium_max) {
+          return {
+            key: "medium",
+            label: "Medium Risk (35-65%)",
+            action: "Add to this week's sales watchlist. Check open POs, credit limit, and recent shelf stockouts before the retailer crosses 90 days idle (" + Math.round(days) + " days now)."
+          };
+        }
+        return {
+          key: "high",
+          label: "High Risk (>65%)",
+          action: "Assign field rep callback within 48 hours. Audit last invoice, pending claims or returns, and competitor stock activity before sending a win-back offer."
+        };
+      }
+
+      function clamp(val, min, max) {
+        var n = Number(val);
+        if (isNaN(n)) return min;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function syncInputsToState() {
+        els.daysSlider.value = String(Math.round(state.days));
+        els.daysInput.value = String(Math.round(state.days));
+        els.aovSlider.value = String(Math.round(state.aov));
+        els.aovInput.value = String(Math.round(state.aov * 100) / 100);
+        els.ordersSlider.value = String(Math.round(state.orders));
+        els.ordersInput.value = String(Math.round(state.orders));
+      }
+
+      function renderPresets() {
+        var html = "";
+        state.params.presets.forEach(function (p, idx) {
+          var pred = predictChurn(p.DaysSinceLastOrder, p.AvgOrderValue, p.TotalOrders, state.params);
+          var cls = idx === state.activePresetIdx ? "preset-btn active" : "preset-btn";
+          html +=
+            "<button type=\"button\" class=\"" + cls + "\" data-preset=\"" + idx + "\">" +
+              "<span class=\"p-title\">" + p.label + "</span>" +
+              "<span class=\"p-meta tabular mono\">" + p.retailer_id + " · " + p.DaysSinceLastOrder + "d · " + (pred.probability * 100).toFixed(1) + "%</span>" +
+            "</button>";
+        });
+        els.presetRow.innerHTML = html;
+        var btns = els.presetRow.querySelectorAll("button[data-preset]");
+        Array.prototype.forEach.call(btns, function (btn) {
+          btn.addEventListener("click", function () {
+            var i = parseInt(btn.getAttribute("data-preset"), 10);
+            var p = state.params.presets[i];
+            state.days = p.DaysSinceLastOrder;
+            state.aov = p.AvgOrderValue;
+            state.orders = p.TotalOrders;
+            state.activePresetIdx = i;
+            state.presetNote = "Preset: " + p.retailer_id + " (" + p.label + ")";
+            syncInputsToState();
+            renderPresets();
+            renderPrediction();
+          });
+        });
+      }
+
+      function renderPrediction() {
+        var res = predictChurn(state.days, state.aov, state.orders, state.params);
+        var pct = res.probability * 100;
+        var tier = getTierInfo(res.probability, state.days);
+
+        els.presetLabelNote.textContent = state.presetNote;
+        els.scoreCard.className = "card score-card " + tier.key;
+        els.probDisplay.className = "prob-big tabular " + tier.key;
+        els.probDisplay.textContent = pct.toFixed(1) + "%";
+        els.logitDisplay.textContent = "Log-odds: " + (res.logit >= 0 ? "+" : "") + res.logit.toFixed(3);
+        els.tierBadge.className = "tier-badge " + tier.key;
+        els.tierBadge.textContent = tier.label;
+        els.gaugeMarker.style.left = Math.min(100, Math.max(0, pct)).toFixed(2) + "%";
+        els.opsBox.className = "ops-box " + tier.key;
+        els.opsActionText.textContent = tier.action;
+
+        var items = res.contributions.map(function (c) {
+          return { name: c.feature, val: c.contribution };
+        });
+        items.push({ name: "Intercept (bias)", val: res.intercept });
+
+        var maxAbs = 0.5;
+        items.forEach(function (it) {
+          if (Math.abs(it.val) > maxAbs) maxAbs = Math.abs(it.val);
+        });
+
+        var barHtml = "";
+        items.forEach(function (it) {
+          var widthPct = (Math.abs(it.val) / maxAbs) * 50;
+          var isPos = it.val >= 0;
+          var leftPct = isPos ? 50 : 50 - widthPct;
+          var color = isPos ? "var(--red)" : "var(--green)";
+          var signed = (isPos ? "+" : "") + it.val.toFixed(3);
+          barHtml +=
+            "<div class=\"impact-row\">" +
+              "<span class=\"mono\" style=\"font-size:11.5px;color:var(--text-secondary);\">" + it.name + "</span>" +
+              "<div class=\"impact-track\"><div class=\"impact-center\"></div><div class=\"impact-bar\" style=\"left:" + leftPct.toFixed(1) + "%;width:" + widthPct.toFixed(1) + "%;background:" + color + ";\"></div></div>" +
+              "<span class=\"tabular mono\" style=\"text-align:right;font-weight:700;color:" + color + ";\">" + signed + "</span>" +
+            "</div>";
+        });
+        els.impactList.innerHTML = barHtml;
+      }
+
+      function renderTransparency() {
+        var tm = state.params.test_metrics;
+        var tr = state.params.train_metrics;
+        els.metaLambda.textContent = String(state.params.split.l2_lambda);
+        els.metaSeed.textContent = String(state.params.split.seed);
+        els.metaIters.textContent = String(state.params.split.iterations);
+
+        els.mAcc.textContent = tm.accuracy.toFixed(4);
+        els.mPrec.textContent = tm.precision.toFixed(4);
+        els.mRec.textContent = tm.recall.toFixed(4);
+        els.mF1.textContent = tm.f1.toFixed(4);
+        els.mAuc.textContent = tm.roc_auc.toFixed(4);
+
+        els.cmTn.textContent = String(tm.confusion_matrix.tn);
+        els.cmFp.textContent = String(tm.confusion_matrix.fp);
+        els.cmFn.textContent = String(tm.confusion_matrix.fn);
+        els.cmTp.textContent = String(tm.confusion_matrix.tp);
+        els.trainSummaryNote.textContent =
+          "Training split (n = " + tr.n_samples + "): Acc " + tr.accuracy.toFixed(4) +
+          " | Prec " + tr.precision.toFixed(4) + " | Rec " + tr.recall.toFixed(4) +
+          " | F1 " + tr.f1.toFixed(4) + " | TN=" + tr.confusion_matrix.tn +
+          ", FP=" + tr.confusion_matrix.fp + ", FN=" + tr.confusion_matrix.fn +
+          ", TP=" + tr.confusion_matrix.tp;
+
+        var coefHtml =
+          "<tr>" +
+            "<td class=\"left\">Intercept</td>" +
+            "<td class=\"right\">--</td>" +
+            "<td class=\"right\">--</td>" +
+            "<td class=\"right\">" + (state.params.coefficients.intercept >= 0 ? "+" : "") + state.params.coefficients.intercept.toFixed(4) + "</td>" +
+          "</tr>";
+        state.params.features.forEach(function (f, i) {
+          var w = state.params.coefficients.weights[i];
+          coefHtml +=
+            "<tr>" +
+              "<td class=\"left\">" + f + "</td>" +
+              "<td class=\"right\">" + state.params.scaler.mean[i].toFixed(2) + "</td>" +
+              "<td class=\"right\">" + state.params.scaler.std[i].toFixed(2) + "</td>" +
+              "<td class=\"right\" style=\"font-weight:700;color:" + (w >= 0 ? "var(--red)" : "var(--green)") + ";\">" + (w >= 0 ? "+" : "") + w.toFixed(4) + "</td>" +
+            "</tr>";
+        });
+        els.coefTbody.innerHTML = coefHtml;
+      }
+
+      function buildRiskNote() {
+        var res = predictChurn(state.days, state.aov, state.orders, state.params);
+        var tier = getTierInfo(res.probability, state.days);
+        return [
+          "RetailPulse AI | B2B Churn Risk Note",
+          "Model: L2 Logistic Regression (AWS_Clean_Upload.csv, 1,000 synthetic rows, 80/20 split, seed 42)",
+          "Source: " + state.presetNote,
+          "Inputs: DaysSinceLastOrder=" + Math.round(state.days) + " | AvgOrderValue=INR " + state.aov.toFixed(2) + " | TotalOrders=" + Math.round(state.orders),
+          "Predicted Churn Probability: " + (res.probability * 100).toFixed(1) + "% (" + tier.label + ")",
+          "Log-Odds: " + (res.logit >= 0 ? "+" : "") + res.logit.toFixed(3),
+          "Suggested Ops Action: " + tier.action,
+          "Caveat: Synthetic Phase 1 sample separates cleanly at DaysSinceLastOrder > 90.",
+          "Live Predictor: https://sumantapani-pm.github.io/retail-pulse-ai/churn.html"
+        ].join("\n");
+      }
+
+      function markCopied() {
+        els.copyNoteBtn.textContent = "Copied Note";
+        els.copyNoteBtn.classList.add("btn-copied");
+        setTimeout(function () {
+          els.copyNoteBtn.textContent = "Copy Risk Note";
+          els.copyNoteBtn.classList.remove("btn-copied");
+        }, 2000);
+      }
+
+      function handleCopy() {
+        var note = buildRiskNote();
+        els.copyFallback.classList.remove("visible");
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(note).then(markCopied).catch(function () {
+            els.copyFallbackText.value = note;
+            els.copyFallback.classList.add("visible");
+            els.copyFallbackText.focus();
+            els.copyFallbackText.select();
+          });
+        } else {
+          els.copyFallbackText.value = note;
+          els.copyFallback.classList.add("visible");
+          els.copyFallbackText.focus();
+          els.copyFallbackText.select();
+          try {
+            if (document.execCommand("copy")) markCopied();
+          } catch (e) {
+            // Leave textarea visible for manual copy
+          }
+        }
+      }
+
+      function onManualChange() {
+        state.activePresetIdx = -1;
+        state.presetNote = "Custom scenario input";
+        renderPresets();
+        renderPrediction();
+      }
+
+      function bindEvents() {
+        els.daysSlider.addEventListener("input", function () {
+          state.days = clamp(els.daysSlider.value, 0, 180);
+          els.daysInput.value = String(state.days);
+          onManualChange();
+        });
+        els.daysInput.addEventListener("input", function () {
+          state.days = clamp(els.daysInput.value, 0, 180);
+          els.daysSlider.value = String(Math.round(state.days));
+          onManualChange();
+        });
+        els.aovSlider.addEventListener("input", function () {
+          state.aov = clamp(els.aovSlider.value, 50, 2000);
+          els.aovInput.value = String(state.aov);
+          onManualChange();
+        });
+        els.aovInput.addEventListener("input", function () {
+          state.aov = clamp(els.aovInput.value, 50, 2000);
+          els.aovSlider.value = String(Math.round(state.aov));
+          onManualChange();
+        });
+        els.ordersSlider.addEventListener("input", function () {
+          state.orders = clamp(els.ordersSlider.value, 1, 500);
+          els.ordersInput.value = String(state.orders);
+          onManualChange();
+        });
+        els.ordersInput.addEventListener("input", function () {
+          state.orders = clamp(els.ordersInput.value, 1, 500);
+          els.ordersSlider.value = String(Math.round(state.orders));
+          onManualChange();
+        });
+        els.resetBtn.addEventListener("click", function () {
+          state.days = 93;
+          state.aov = 1066.95;
+          state.orders = 243;
+          state.activePresetIdx = -1;
+          state.presetNote = "CSV Median Profile";
+          syncInputsToState();
+          renderPresets();
+          renderPrediction();
+        });
+        els.copyNoteBtn.addEventListener("click", handleCopy);
+      }
+
+      function tryLoadLiveParams() {
+        if (window.location.protocol === "file:") return;
+        fetch("data/churn_model_params.json")
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.json();
+          })
+          .then(function (json) {
+            state.params = json;
+            els.modelStatusText.textContent = "Live JSON Loaded";
+            renderPresets();
+            renderTransparency();
+            renderPrediction();
+          })
+          .catch(function () {
+            els.modelStatusText.textContent = "Embedded Params";
+          });
+      }
+
+      bindEvents();
+      syncInputsToState();
+      renderPresets();
+      renderTransparency();
+      renderPrediction();
+      tryLoadLiveParams();
+    })();
+  </script>
+</body>
+</html>
