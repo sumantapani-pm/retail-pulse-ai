@@ -206,31 +206,51 @@ def evaluate(rows: list[dict], intercept: float, weights: list[float], means: li
 
 
 def pick_presets(rows: list[dict], intercept: float, weights: list[float], means: list[float], stds: list[float]) -> list[dict]:
-    scored = []
-    for r in rows:
-        p = predict_proba_raw(r, intercept, weights, means, stds)
-        scored.append((p, r))
-    low = min(scored, key=lambda t: abs(t[0] - 0.15))[1]
-    med = min(scored, key=lambda t: abs(t[0] - 0.50))[1]
-    high = min(scored, key=lambda t: abs(t[0] - 0.88))[1]
+    retained = [r for r in rows if r[TARGET] == 0]
+    churned = [r for r in rows if r[TARGET] == 1]
 
-    def fmt(label: str, row: dict) -> dict:
-        p = predict_proba_raw(row, intercept, weights, means, stds)
-        return {
-            "label": label,
-            "retailer_id": row["RetailerID"],
-            "DaysSinceLastOrder": int(row["DaysSinceLastOrder"]),
-            "AvgOrderValue": round(row["AvgOrderValue"], 2),
-            "TotalOrders": int(row["TotalOrders"]),
-            "actual_churned": row[TARGET],
-            "predicted_proba": round(p, 6),
-        }
+    def med(sub: list[dict], col: str) -> float:
+        return round(statistics.median(r[col] for r in sub), 2)
 
-    return [
-        fmt("Active Low-Risk Account", low),
-        fmt("Borderline Watchlist Account", med),
-        fmt("Dormant High-Risk Account", high),
+    specs = [
+        (
+            "Typical Retained Retailer",
+            "Median of Churned=0",
+            int(round(med(retained, "DaysSinceLastOrder"))),
+            med(retained, "AvgOrderValue"),
+            int(round(med(retained, "TotalOrders"))),
+        ),
+        (
+            "Borderline Account",
+            "90d cutoff / median",
+            90,
+            med(rows, "AvgOrderValue"),
+            int(round(med(rows, "TotalOrders"))),
+        ),
+        (
+            "At-Risk Silent Account",
+            "Median of Churned=1",
+            int(round(med(churned, "DaysSinceLastOrder"))),
+            med(churned, "AvgOrderValue"),
+            int(round(med(churned, "TotalOrders"))),
+        ),
     ]
+
+    out = []
+    for label, basis, days, aov, orders in specs:
+        row = {"DaysSinceLastOrder": float(days), "AvgOrderValue": float(aov), "TotalOrders": float(orders)}
+        p = predict_proba_raw(row, intercept, weights, means, stds)
+        out.append(
+            {
+                "label": label,
+                "basis": basis,
+                "DaysSinceLastOrder": days,
+                "AvgOrderValue": aov,
+                "TotalOrders": orders,
+                "predicted_proba": round(p, 6),
+            }
+        )
+    return out
 
 
 def pick_parity_rows(test_rows: list[dict], intercept: float, weights: list[float], means: list[float], stds: list[float]) -> list[dict]:
@@ -304,7 +324,7 @@ def main() -> None:
 
     train_metrics = evaluate(train_rows, intercept, weights, means, stds)
     test_metrics = evaluate(test_rows, intercept, weights, means, stds)
-    presets = pick_presets(test_rows, intercept, weights, means, stds)
+    presets = pick_presets(rows, intercept, weights, means, stds)
     parity_rows = pick_parity_rows(test_rows, intercept, weights, means, stds)
 
     payload = {

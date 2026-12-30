@@ -103,31 +103,28 @@
   },
   "presets": [
     {
-      "label": "Active Low-Risk Account",
-      "retailer_id": "RET_0734",
-      "DaysSinceLastOrder": 77,
-      "AvgOrderValue": 270.56,
-      "TotalOrders": 432,
-      "actual_churned": 0,
-      "predicted_proba": 0.129237
+      "label": "Typical Retained Retailer",
+      "basis": "Median of Churned=0",
+      "DaysSinceLastOrder": 45,
+      "AvgOrderValue": 1066.95,
+      "TotalOrders": 231,
+      "predicted_proba": 0.002548
     },
     {
-      "label": "Borderline Watchlist Account",
-      "retailer_id": "RET_0197",
-      "DaysSinceLastOrder": 86,
-      "AvgOrderValue": 1950.37,
-      "TotalOrders": 78,
-      "actual_churned": 0,
-      "predicted_proba": 0.492609
+      "label": "Borderline Account",
+      "basis": "90d cutoff / median",
+      "DaysSinceLastOrder": 90,
+      "AvgOrderValue": 1066.95,
+      "TotalOrders": 242,
+      "predicted_proba": 0.546312
     },
     {
-      "label": "Dormant High-Risk Account",
-      "retailer_id": "RET_0008",
-      "DaysSinceLastOrder": 102,
-      "AvgOrderValue": 1609.1,
-      "TotalOrders": 252,
-      "actual_churned": 1,
-      "predicted_proba": 0.880158
+      "label": "At-Risk Silent Account",
+      "basis": "Median of Churned=1",
+      "DaysSinceLastOrder": 133,
+      "AvgOrderValue": 1067.65,
+      "TotalOrders": 251,
+      "predicted_proba": 0.997691
     }
   ],
   "parity_rows": [

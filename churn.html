@@ -9,7 +9,7 @@
       --canvas: #f4f5f7;
       --surface: #ffffff;
       --surface-muted: #f9fafb;
-      --border: #e5e7eb;
+      --border: #d5dce4;
       --border-strong: #d1d5db;
       --navy: #0f3d5e;
       --navy-hover: #0b2e47;
@@ -624,7 +624,7 @@
       <div class="header-links">
         <span class="status-pill" id="modelStatusPill"><span class="dot"></span><span id="modelStatusText">Model Loaded</span></span>
         <a class="link-pill" href="index.html">Recovery Simulator</a>
-        <a class="link-pill" href="docs/DISCOVERY_TO_MVP_CASE_STUDY.md" target="_blank" rel="noopener">Case Study</a>
+        <a class="link-pill" href="https://github.com/sumantapani-pm/retail-pulse-ai" target="_blank" rel="noopener">Source Repo</a>
         <a class="link-pill" href="https://sumantapani-pm.github.io/distributor-ops-command-center/" target="_blank" rel="noopener">RupeeRisk Ops WBR</a>
       </div>
     </header>
@@ -648,9 +648,9 @@
               <div class="input-label">Days Since Last Order</div>
               <div class="input-hint tabular">Range: 0 to 180 days (CSV mean: 90.3)</div>
             </div>
-            <input type="number" id="daysInput" min="0" max="180" step="1" value="86" aria-label="Days Since Last Order" />
+            <input type="number" id="daysInput" min="0" max="180" step="1" value="90" aria-label="Days Since Last Order" />
           </div>
-          <input type="range" id="daysSlider" min="0" max="180" step="1" value="86" />
+          <input type="range" id="daysSlider" min="0" max="180" step="1" value="90" />
           <div class="slider-ticks tabular"><span>0d</span><span>90d</span><span>180d</span></div>
         </div>
 
@@ -660,9 +660,9 @@
               <div class="input-label">Avg Order Value (INR)</div>
               <div class="input-hint tabular">Range: 50 to 2,000 (CSV mean: 1,036.31)</div>
             </div>
-            <input type="number" id="aovInput" min="50" max="2000" step="1" value="1950" aria-label="Average Order Value" />
+            <input type="number" id="aovInput" min="50" max="2000" step="10" value="1067" aria-label="Average Order Value" />
           </div>
-          <input type="range" id="aovSlider" min="50" max="2000" step="1" value="1950" />
+          <input type="range" id="aovSlider" min="50" max="2000" step="10" value="1067" />
           <div class="slider-ticks tabular"><span>50</span><span>1,000</span><span>2,000</span></div>
         </div>
 
@@ -672,9 +672,9 @@
               <div class="input-label">Total Orders</div>
               <div class="input-hint tabular">Range: 1 to 500 orders (CSV mean: 247.9)</div>
             </div>
-            <input type="number" id="ordersInput" min="1" max="500" step="1" value="78" aria-label="Total Orders" />
+            <input type="number" id="ordersInput" min="1" max="500" step="1" value="242" aria-label="Total Orders" />
           </div>
-          <input type="range" id="ordersSlider" min="1" max="500" step="1" value="78" />
+          <input type="range" id="ordersSlider" min="1" max="500" step="1" value="242" />
           <div class="slider-ticks tabular"><span>1</span><span>250</span><span>500</span></div>
         </div>
 
@@ -694,7 +694,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Predicted Churn Risk</h2>
-            <p class="card-sub" id="presetLabelNote">Borderline Watchlist Account</p>
+            <p class="card-sub" id="presetLabelNote">Borderline Account</p>
           </div>
           <span class="tag tag-neutral mono">P(churn = 1)</span>
         </div>
@@ -793,7 +793,7 @@
       </div>
 
       <div class="caveat-box">
-        <strong>Synthetic Separability Note:</strong> On <span class="mono">AWS_Clean_Upload.csv</span>, the churn label (<span class="mono">Churned_YesNo</span>) separates cleanly at <span class="mono">DaysSinceLastOrder &gt; 90</span> (retained: <span class="tabular">0-90</span> days; churned: <span class="tabular">91-179</span> days). That explains both the dominant recency coefficient (<span class="tabular">+7.0891</span>) and the <span class="tabular">1.0000</span> held-out test metrics. Real-world distributor churn is noisier, which is why Phase 2 (<a href="https://sumantapani-pm.github.io/distributor-ops-command-center/" target="_blank" rel="noopener">RupeeRisk Ops</a>) tracks weekly stockouts, PO delays, aging holds, promoter conversion, and transit returns instead of recency alone.
+        <strong>Prototype &amp; Synthetic Separability Note:</strong> Educational prototype trained on the 1,000-row synthetic <span class="mono">AWS_Clean_Upload.csv</span> sample (not a production ML system or AWS SageMaker endpoint). In this dataset, <span class="mono">Churned_YesNo</span> separates cleanly at <span class="mono">DaysSinceLastOrder &gt; 90</span> (retained: <span class="tabular">0-90</span> days; churned: <span class="tabular">91-179</span> days), explaining the dominant recency weight (<span class="tabular">+7.0891</span>) and <span class="tabular">1.0000</span> held-out test metrics. Real-world distributor churn is noisier, which is why Phase 2 (<a href="https://sumantapani-pm.github.io/distributor-ops-command-center/" target="_blank" rel="noopener">RupeeRisk Ops</a>) tracks weekly stockouts, PO delays, aging holds, promoter conversion, and transit returns instead of recency alone.
       </div>
 
       <div class="role-box">
@@ -859,39 +859,36 @@
         },
         "presets": [
           {
-            "label": "Active Low-Risk Account",
-            "retailer_id": "RET_0734",
-            "DaysSinceLastOrder": 77,
-            "AvgOrderValue": 270.56,
-            "TotalOrders": 432,
-            "actual_churned": 0
+            "label": "Typical Retained Retailer",
+            "basis": "Median of Churned=0",
+            "DaysSinceLastOrder": 45,
+            "AvgOrderValue": 1066.95,
+            "TotalOrders": 231
           },
           {
-            "label": "Borderline Watchlist Account",
-            "retailer_id": "RET_0197",
-            "DaysSinceLastOrder": 86,
-            "AvgOrderValue": 1950.37,
-            "TotalOrders": 78,
-            "actual_churned": 0
+            "label": "Borderline Account",
+            "basis": "90d cutoff / median",
+            "DaysSinceLastOrder": 90,
+            "AvgOrderValue": 1066.95,
+            "TotalOrders": 242
           },
           {
-            "label": "Dormant High-Risk Account",
-            "retailer_id": "RET_0008",
-            "DaysSinceLastOrder": 102,
-            "AvgOrderValue": 1609.1,
-            "TotalOrders": 252,
-            "actual_churned": 1
+            "label": "At-Risk Silent Account",
+            "basis": "Median of Churned=1",
+            "DaysSinceLastOrder": 133,
+            "AvgOrderValue": 1067.65,
+            "TotalOrders": 251
           }
         ]
       };
 
       var state = {
         params: MODEL_PARAMS,
-        days: 86,
-        aov: 1950.37,
-        orders: 78,
+        days: 90,
+        aov: 1066.95,
+        orders: 242,
         activePresetIdx: 1,
-        presetNote: "Preset: RET_0197 (Borderline Watchlist Account)"
+        presetNote: "Preset: Borderline Account (90d cutoff / median)"
       };
 
       var els = {
@@ -1014,7 +1011,7 @@
           html +=
             "<button type=\"button\" class=\"" + cls + "\" data-preset=\"" + idx + "\">" +
               "<span class=\"p-title\">" + p.label + "</span>" +
-              "<span class=\"p-meta tabular mono\">" + p.retailer_id + " · " + p.DaysSinceLastOrder + "d · " + (pred.probability * 100).toFixed(1) + "%</span>" +
+              "<span class=\"p-meta tabular mono\">" + p.basis + " · " + p.DaysSinceLastOrder + "d · " + (pred.probability * 100).toFixed(1) + "%</span>" +
             "</button>";
         });
         els.presetRow.innerHTML = html;
@@ -1027,7 +1024,7 @@
             state.aov = p.AvgOrderValue;
             state.orders = p.TotalOrders;
             state.activePresetIdx = i;
-            state.presetNote = "Preset: " + p.retailer_id + " (" + p.label + ")";
+            state.presetNote = "Preset: " + p.label + " (" + p.basis + ")";
             syncInputsToState();
             renderPresets();
             renderPrediction();
